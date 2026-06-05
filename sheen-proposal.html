@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Towbar Guys × Sheen Panel Service</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --yellow: #FFD000;
+    --yellow-dim: #c9a400;
+    --white: #f5f5f0;
+    --gray: #1a1a1a;
+    --gray-mid: #2a2a2a;
+    --gray-light: #555;
+    --sheen-red: #C8102E;
+    --sheen-dark: #111;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 60% 50% at 80% 50%, rgba(200,16,46,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 20% 80%, rgba(255,208,0,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.1s;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 10vw, 110px);
+    line-height: 0.92;
+    letter-spacing: 0.01em;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.25s;
+  }
+
+  .hero-title .accent { color: var(--yellow); }
+  .hero-title .sheen-accent { color: var(--sheen-red); }
+
+  .hero-sub {
+    font-size: 16px;
+    font-weight: 300;
+    color: #aaa;
+    max-width: 480px;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.4s;
+  }
+
+  .hero-sub strong { color: var(--white); font-weight: 500; }
+
+  .hero-divider {
+    width: 60px;
+    height: 3px;
+    background: var(--yellow);
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.55s;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.65s;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    color: var(--yellow);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gray-light);
+    margin-top: 4px;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 32px;
+    left: 40px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #444;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 1s;
+  }
+
+  .scroll-hint::after {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: #444;
+    animation: expandLine 1.5s ease infinite 1.5s;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid #1e1e1e;
+    padding: 0 40px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  nav::-webkit-scrollbar { display: none; }
+
+  .nav-tab {
+    padding: 16px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #555;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+  }
+
+  .nav-tab:hover { color: #aaa; }
+  .nav-tab.active { color: var(--yellow); border-bottom-color: var(--yellow); }
+
+  /* SECTIONS */
+  .section {
+    display: none;
+    padding: 80px 40px;
+    max-width: 900px;
+    margin: 0 auto;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .section.active { display: block; }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 6vw, 64px);
+    line-height: 1;
+    margin-bottom: 24px;
+  }
+
+  .section-intro {
+    font-size: 16px;
+    font-weight: 300;
+    color: #999;
+    max-width: 600px;
+    margin-bottom: 56px;
+    line-height: 1.7;
+  }
+
+  .section-intro strong { color: var(--white); font-weight: 500; }
+
+  /* CARDS */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2px;
+    margin-bottom: 48px;
+  }
+
+  .card {
+    background: var(--gray);
+    padding: 32px 28px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.2s;
+  }
+
+  .card:hover { background: #222; }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--yellow);
+  }
+
+  .card.red::before { background: var(--sheen-red); }
+
+  .card-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+    color: var(--white);
+  }
+
+  .card-body {
+    font-size: 13px;
+    color: #888;
+    line-height: 1.65;
+  }
+
+  .card-body strong { color: #bbb; font-weight: 500; }
+
+  /* PARTNERSHIP MODELS */
+  .model-grid {
+    display: grid;
+    gap: 2px;
+    margin-bottom: 48px;
+  }
+
+  .model {
+    background: var(--gray);
+    padding: 36px 32px;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 32px;
+    align-items: start;
+    transition: background 0.2s;
+  }
+
+  .model:hover { background: #222; }
+
+  .model-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    line-height: 1;
+    color: #222;
+    transition: color 0.2s;
+  }
+
+  .model:hover .model-num { color: #2e2e2e; }
+
+  .model-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-bottom: 10px;
+  }
+
+  .model-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    margin-bottom: 12px;
+  }
+
+  .model-desc {
+    font-size: 13px;
+    color: #888;
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+
+  .model-desc strong { color: #bbb; font-weight: 500; }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tag {
+    padding: 4px 12px;
+    border: 1px solid #333;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #666;
+    border-radius: 2px;
+  }
+
+  .tag.highlight {
+    border-color: var(--yellow);
+    color: var(--yellow);
+  }
+
+  /* WHY SHEEN SECTION */
+  .sheen-block {
+    background: var(--gray);
+    border-left: 3px solid var(--sheen-red);
+    padding: 36px 32px;
+    margin-bottom: 48px;
+  }
+
+  .sheen-block-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    margin-bottom: 16px;
+    color: var(--white);
+  }
+
+  .sheen-block p {
+    font-size: 14px;
+    color: #888;
+    line-height: 1.75;
+    margin-bottom: 12px;
+  }
+
+  .sheen-block p:last-child { margin-bottom: 0; }
+  .sheen-block p strong { color: var(--white); font-weight: 500; }
+
+  /* PROOF */
+  .proof-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2px;
+    margin-bottom: 48px;
+  }
+
+  .proof-item {
+    background: var(--gray);
+    padding: 28px 24px;
+    text-align: center;
+  }
+
+  .proof-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    color: var(--yellow);
+    line-height: 1;
+    display: block;
+  }
+
+  .proof-label {
+    font-size: 12px;
+    color: #666;
+    margin-top: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* EV CALLOUT */
+  .ev-callout {
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a1a0a 100%);
+    border: 1px solid #2a2a00;
+    border-left: 3px solid var(--yellow);
+    padding: 36px 32px;
+    margin-bottom: 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ev-callout::after {
+    content: 'EV';
+    position: absolute;
+    right: -10px;
+    top: -20px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 120px;
+    color: rgba(255,208,0,0.04);
+    pointer-events: none;
+  }
+
+  .ev-callout-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--yellow);
+    margin-bottom: 12px;
+  }
+
+  .ev-callout p {
+    font-size: 14px;
+    color: #888;
+    line-height: 1.75;
+    max-width: 560px;
+  }
+
+  .ev-callout p strong { color: var(--white); font-weight: 500; }
+
+  /* CTA */
+  .cta-block {
+    background: var(--yellow);
+    padding: 48px 40px;
+    margin-top: 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .cta-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    color: var(--black);
+    line-height: 1;
+  }
+
+  .cta-sub {
+    font-size: 14px;
+    color: #333;
+    max-width: 480px;
+  }
+
+  .cta-details {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .cta-detail {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: #000;
+    letter-spacing: 0.05em;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes expandLine {
+    0%, 100% { width: 40px; }
+    50% { width: 60px; }
+  }
+
+  /* DIVIDER */
+  .rule {
+    border: none;
+    border-top: 1px solid #1e1e1e;
+    margin: 48px 0;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .hero, nav, .section { padding-left: 24px; padding-right: 24px; }
+    .model { grid-template-columns: 1fr; gap: 16px; }
+    .model-num { font-size: 48px; }
+    .hero-stats { gap: 24px; }
+    .cta-block { padding: 36px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero" id="hero-section">
+  <div class="hero-eyebrow">Confidential Partnership Proposal</div>
+  <h1 class="hero-title">
+    THE TOWBAR GUYS<br>
+    <span class="accent">×</span><br>
+    <span class="sheen-accent">SHEEN</span>
+  </h1>
+  <p class="hero-sub">
+    A mobile towbar partner built for <strong>high-volume workshop environments</strong> — comprehensively trained on EVs, on-site, and zero disruption to your workflow.
+  </p>
+  <div class="hero-divider"></div>
+  <div class="hero-stats">
+    <div class="stat">
+      <span class="stat-num">3,000+</span>
+      <span class="stat-label">Installations</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">100+</span>
+      <span class="stat-label">Tesla Fitments</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">4.9★</span>
+      <span class="stat-label">Google Rating</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">6</span>
+      <span class="stat-label">Years Trading</span>
+    </div>
+  </div>
+  <div class="scroll-hint">Scroll to explore</div>
+</section>
+
+<!-- NAV -->
+<nav>
+  <button class="nav-tab active" onclick="showTab('overview')">Overview</button>
+  <button class="nav-tab" onclick="showTab('ev')">EV Capability</button>
+  <button class="nav-tab" onclick="showTab('partnership')">Partnership</button>
+  <button class="nav-tab" onclick="showTab('onsite')">On-Site Service</button>
+  <button class="nav-tab" onclick="showTab('proof')">Why Us</button>
+  <button class="nav-tab" onclick="showTab('contact')">Get Started</button>
+</nav>
+
+<!-- OVERVIEW -->
+<section class="section active" id="tab-overview">
+  <div class="section-label">Overview</div>
+  <h2 class="section-title">Built for workshops like Sheen</h2>
+  <p class="section-intro">
+    The Towbar Guys is Melbourne's leading mobile towbar installation business. We come to your location, work around your schedule, and handle every fitment — supply and fit or fit-only — without pulling your team away from repairs.
+    <br><br>
+    We've built our business servicing <strong>dealerships, fleet operators, and panel shops</strong> across Melbourne. Sheen's scale and EV commitment make this a natural fit.
+  </p>
+
+  <div class="sheen-block">
+    <div class="sheen-block-title">Why we're approaching Sheen specifically</div>
+    <p>Sheen operates 30 locations across Victoria with a clear move into EV repair — your Tullamarine EV-dedicated site signals exactly where the business is heading. We're already the most experienced EV towbar installer in Melbourne, with <strong>100+ Tesla installations</strong> and comprehensive EV training across the team covering Tesla, Xpeng, BYD, Zeekr, and EV platforms from BMW and Mercedes.</p>
+    <p>Your customers — especially those picking up EVs from dealers or driving them in post-accident — regularly need towbars. Right now, that job goes somewhere else. We want to make sure it stays in your ecosystem.</p>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <span class="card-icon">🚗</span>
+      <div class="card-title">Mobile & On-Site</div>
+      <div class="card-body">We come to your workshop. No customer detours, no referral drop-off. The job gets done while the car is already with you.</div>
+    </div>
+    <div class="card">
+      <span class="card-icon">⚡</span>
+      <div class="card-title">EV Certified</div>
+      <div class="card-body">Comprehensive EV training across the team. <strong>100+ Tesla installations</strong> plus extensive experience with Xpeng, BYD, Zeekr, and EV models from BMW and Mercedes. As your EV volume grows, we scale with it.</div>
+    </div>
+    <div class="card">
+      <span class="card-icon">🛠️</span>
+      <div class="card-title">Supply & Fit or Fit-Only</div>
+      <div class="card-body">We supply the bar and fit it, or fit a bar the customer has already sourced. Flexible for whatever your customers need.</div>
+    </div>
+    <div class="card red">
+      <span class="card-icon">🏆</span>
+      <div class="card-title">Lifetime Warranty</div>
+      <div class="card-body">Every installation backed by a lifetime warranty. Matches the standard Sheen already sets for its own repair work.</div>
+    </div>
+  </div>
+</section>
+
+<!-- EV -->
+<section class="section" id="tab-ev">
+  <div class="section-label">EV Capability</div>
+  <h2 class="section-title">EV is where this is going</h2>
+  <p class="section-intro">
+    The collision repair industry is moving fast on EVs. Sheen is already ahead of most — your Tullamarine EV site is proof. We've been building EV-specific fitment expertise since before most installers took it seriously.
+  </p>
+
+  <div class="ev-callout">
+    <div class="ev-callout-title">100+ Tesla Installations & Counting</div>
+    <p>We've completed <strong>more than 100 Tesla towbar installations</strong> across Melbourne — more than any other mobile installer in Victoria. Beyond Tesla, our team has hands-on experience with <strong>Xpeng, BYD, Zeekr</strong>, and the growing range of EV models from <strong>BMW and Mercedes</strong>. As more of these vehicles come through your shops post-accident, we already know them inside out.</p>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <span class="card-icon">🔋</span>
+      <div class="card-title">EV-Certified Team</div>
+      <div class="card-body">Comprehensive EV training across all technicians. We understand the specific requirements of high-voltage vehicles — no shortcuts, no guessing.</div>
+    </div>
+    <div class="card">
+      <span class="card-icon">🚘</span>
+      <div class="card-title">No Vehicle Too Complex</div>
+      <div class="card-body">Luxury brands, rare imports, low-production models — we've worked on vehicles other installers decline. If your customer drives something out of the ordinary, we've likely seen it.</div>
+    </div>
+    <div class="card">
+      <span class="card-icon">📈</span>
+      <div class="card-title">Growing EV Demand</div>
+      <div class="card-body">Tesla, Xpeng, BYD, Zeekr, BMW, Mercedes — EV ownership in Victoria is accelerating across all brands. Towbar demand follows towing capacity, and EV drivers tow too. Your customers will ask for this.</div>
+    </div>
+    <div class="card">
+      <span class="card-icon">🤝</span>
+      <div class="card-title">EV Partner Ready</div>
+      <div class="card-body">As Sheen builds out EV-specific repair infrastructure, we're ready to be the towbar partner that matches that capability at every location.</div>
+    </div>
+  </div>
+
+  <hr class="rule">
+
+  <div class="sheen-block">
+    <div class="sheen-block-title">Tullamarine EV Site — a natural starting point</div>
+    <p>Your Tullamarine location is being purpose-built for EV repair. That's the ideal first location to formalise a towbar partnership — the customers coming through are exactly the customers asking about EV towbars. We can be on-site there as a preferred fitment partner from day one.</p>
+  </div>
+</section>
+
+<!-- PARTNERSHIP -->
+<section class="section" id="tab-partnership">
+  <div class="section-label">Partnership Models</div>
+  <h2 class="section-title">How this works for each location</h2>
+  <p class="section-intro">
+    We treat each Sheen location as its own relationship. Every site manager runs their own operation — we work with that, not against it. Three models available depending on what works best for each shop.
+  </p>
+
+  <div class="model-grid">
+    <div class="model">
+      <div class="model-num">01</div>
+      <div>
+        <div class="model-tag">Recommended</div>
+        <div class="model-title">On-Site Referral Partner</div>
+        <div class="model-desc">
+          When a customer's car is in for repairs and they need a towbar, your team refers them to us. We come to your workshop, fit the bar while the car is already there, and the customer gets everything done in one visit. <strong>Zero extra effort from your team.</strong>
+        </div>
+        <div class="tag-list">
+          <span class="tag highlight">No disruption</span>
+          <span class="tag highlight">Revenue for your location</span>
+          <span class="tag">We come to you</span>
+          <span class="tag">1–2 week availability</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="model">
+      <div class="model-num">02</div>
+      <div>
+        <div class="model-tag">High Volume</div>
+        <div class="model-title">Preferred Supplier Arrangement</div>
+        <div class="model-desc">
+          For locations handling high volumes of fleet or commercial vehicles, we set up a recurring arrangement — regular scheduled visits, priority pricing, and a direct line to our team. <strong>Best suited to locations with consistent throughput.</strong>
+        </div>
+        <div class="tag-list">
+          <span class="tag highlight">Priority scheduling</span>
+          <span class="tag highlight">Volume pricing</span>
+          <span class="tag">Fleet-ready</span>
+          <span class="tag">Dedicated contact</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="model">
+      <div class="model-num">03</div>
+      <div>
+        <div class="model-tag">Flexible</div>
+        <div class="model-title">Customer Direct Referral</div>
+        <div class="model-desc">
+          Simple and low-commitment. Your team hands the customer our details, we handle the rest. The customer gets their towbar sorted, <strong>your location gets the goodwill</strong> of solving their problem.
+        </div>
+        <div class="tag-list">
+          <span class="tag highlight">No admin required</span>
+          <span class="tag">Customer keeps coming back to you</span>
+          <span class="tag">Easy to start</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="rule">
+  <p style="font-size:13px; color:#666; line-height:1.7;">
+    We're not asking for exclusivity or a group-wide commitment upfront. The right way to start is one location, one job, and see how it works. If it delivers for your team and your customers, we grow from there — location by location, on your terms.
+  </p>
+</section>
+
+<!-- ON-SITE -->
+<section class="section" id="tab-onsite">
+  <div class="section-label">On-Site Service</div>
+  <h2 class="section-title">We come to your workshop</h2>
+  <p class="section-intro">
+    The mobile model is our core advantage. We don't need a fixed address, a bay, or your team's time. We show up, fit the bar, and leave. Your operation doesn't stop for a second.
+  </p>
+
+  <div class="card-grid">
+    <div class="card">
+      <span class="card-icon">📍</span>
+      <div class="card-title">80km Service Radius</div>
+      <div class="card-body">Operating out of Doncaster East, we cover all of Melbourne metro. Every Sheen location sits within our service area.</div>
+    </div>
+    <div class="card">
+      <span class="card-icon">⏱️</span>
+      <div class="card-title">Fits Around Repairs</div>
+      <div class="card-body">We schedule around your repair timeline. Car in for a week? We can fit the towbar mid-repair so it's done when the car is ready to go.</div>
+    </div>
+    <div class="card">
+      <span class="card-icon">🔧</span>
+      <div class="card-title">No Bay Required</div>
+      <div class="card-body">We bring our own equipment. We don't need your lift, your tools, or your bay. Park the car outside and we handle the rest.</div>
+    </div>
+    <div class="card red">
+      <span class="card-icon">📋</span>
+      <div class="card-title">Full Paperwork Handled</div>
+      <div class="card-body">Warranty documentation, compliance, everything. Clean handover to your customer — professionally presented alongside their repair paperwork.</div>
+    </div>
+  </div>
+
+  <div class="ev-callout" style="border-color:#333; background: var(--gray);">
+    <div class="ev-callout-title" style="color: var(--white);">How a typical Sheen job looks</div>
+    <p>Customer drops car for smash repairs. Your team spots they'd benefit from a towbar, or customer asks. You pass the job to us. We schedule an on-site visit during the repair period — customer doesn't need to make a second trip. Car leaves your shop repaired <em>and</em> towbar-fitted. Customer tells their network about Sheen solving everything in one visit.</p>
+  </div>
+</section>
+
+<!-- PROOF -->
+<section class="section" id="tab-proof">
+  <div class="section-label">Why Us</div>
+  <h2 class="section-title">The numbers behind the claim</h2>
+  <p class="section-intro">
+    Six years in business, built entirely on referrals and repeat customers. The track record is real.
+  </p>
+
+  <div class="proof-grid">
+    <div class="proof-item">
+      <span class="proof-num">3,000+</span>
+      <div class="proof-label">Total Installations</div>
+    </div>
+    <div class="proof-item">
+      <span class="proof-num">4.9★</span>
+      <div class="proof-label">Google Rating</div>
+    </div>
+    <div class="proof-item">
+      <span class="proof-num">100+</span>
+      <div class="proof-label">Tesla Fitments</div>
+    </div>
+    <div class="proof-item">
+      <span class="proof-num">5</span>
+      <div class="proof-label">Dealer Partners Active</div>
+    </div>
+    <div class="proof-item">
+      <span class="proof-num">6</span>
+      <div class="proof-label">Years Trading</div>
+    </div>
+    <div class="proof-item">
+      <span class="proof-num">∞</span>
+      <div class="proof-label">Warranty on Every Job</div>
+    </div>
+  </div>
+
+  <div class="sheen-block">
+    <div class="sheen-block-title">Accreditations & Standards</div>
+    <p>All installations are carried out to Australian Standards. Comprehensive EV training across the team covering Tesla, Xpeng, BYD, Zeekr, and EV platforms from BMW and Mercedes. VACC-familiar processes — our documentation and compliance approach is built to match the standards your shops already operate to.</p>
+    <p>We've completed installations for <strong>luxury brands, EVs, commercial vehicles, and everything in between</strong>. Rare imports, low-production models, vehicles other installers won't touch — if your customer drives something difficult, we've likely seen it before.</p>
+  </div>
+
+  <hr class="rule">
+
+  <div class="card-grid">
+    <div class="card">
+      <span class="card-icon">🏅</span>
+      <div class="card-title">Lifetime Warranty</div>
+      <div class="card-body">Every fitment. No asterisks. The same standard Sheen applies to its own repair work — we match it on towbars.</div>
+    </div>
+    <div class="card">
+      <span class="card-icon">📱</span>
+      <div class="card-title">Responsive Team</div>
+      <div class="card-body">Direct line to our team — not a call centre. When a job comes in from a Sheen location, it gets treated as a priority.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section" id="tab-contact">
+  <div class="section-label">Get Started</div>
+  <h2 class="section-title">Let's start with one job</h2>
+  <p class="section-intro">
+    No group-wide commitment required. One location, one job — let the work prove the model. From there, we grow on your terms.
+  </p>
+
+  <div class="cta-block">
+    <div class="cta-title">Ready when you are</div>
+    <p class="cta-sub">Reach out directly. We'll sort the first job fast, and take it from there.</p>
+    <div class="cta-details">
+      <span class="cta-detail">📧 sales@thetowbarguys.com.au</span>
+      <span class="cta-detail">📞 (03) 8750 1477</span>
+      <span class="cta-detail">📍 Servicing all Melbourne metro — including all Sheen locations</span>
+    </div>
+  </div>
+
+  <hr class="rule">
+  <p style="font-size:12px; color:#444; line-height:1.7;">
+    This proposal is prepared specifically for Sheen Panel Service and is confidential. The Towbar Guys — Doncaster East, Victoria. ABN: 35 654 719 785. All installations carry a lifetime warranty and are completed to Australian Standards.
+  </p>
+</section>
+
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    event.target.classList.add('active');
+    window.scrollTo({ top: document.querySelector('nav').offsetTop - 10, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>
